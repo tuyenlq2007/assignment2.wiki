@@ -342,6 +342,7 @@ class FullyConnectedNet(object):
         loss, grads = 0.0, {}
         
         data_loss, dscores = softmax_loss(scores, y)
+        
         for i in range(self.num_layers-1):
             layer = i + 1
             reg_loss = 0.5*self.reg*np.sum(self.params['W' + str(layer)]*self.params['W' + str(layer)])
@@ -365,22 +366,28 @@ class FullyConnectedNet(object):
         # *****START OF YOUR CODE (DO NOT DELETE/MODIFY THIS LINE)*****
 
         pass
-        grads = {}
+
+        # Backprop into last FC layer
+        grads['X' + str(self.num_layers)], grads['W' + str(self.num_layers)], grads['b' + str(self.num_layers)] = affine_backward(dscores, cache_scores)
+        grads['W' + str(self.num_layers)] += self.reg * self.params['W' + str(self.num_layers)]
         
-        # Backprop into second layer
-        dx1, dW2, db2 = affine_backward(dscores, cache_scores)
-        dW2 += self.reg * W2
-        
-        # Backprop into first layer
-        dx, dW1[self.num_layers], db1[self.num_layers] = affine_relu_backward(dx1, cache_hidden_layers[self.num_layers])
-        for layer in reversed(range(2, self.num_layers)):
-            dx[layer-1], dW1[layer-1], db1[layer-1] = affine_relu_backward(dx[layer], cache_hidden_layers[layer])
-            dW1[layer] += self.reg * W1
-        dx, dW1[layer], db1[layer] = affine_relu_backward(dx[layer], cache_hidden_layers[layer])
-        grads.update({'W1': dW1s,
-                      'b1': db1s,
-                      'W2': dW2,
-                      'b2': db2})
+        # Backprop into first layers
+        # {affine - [batch/layer norm] - relu - [dropout]} x (L - 1)
+        for i in reversed(range(self.num_layers - 1))):
+            layer = i
+            dout = dropout_backward(grads['X' + str(layer+1)], cache_dropout_layers[layer])
+            dout = relu_backward(dout, cache)
+            
+            if self.normalization=='layernorm':
+                dout, grads['gamma' + str(layer)], grads['beta' + str(layer)] = layernorm_backward(dout, cache_layernorm_layers[layer])
+                
+            if self.normalization=='batchnorm':
+                dout, grads['gamma' + str(layer)], grads['beta' + str(layer)] = batchnorm_backward(dout, cache_batchnorm_layers[layer])
+                
+            out, cache_hidden_layers[layer] = affine_forward (out, self.params['W' + str(layer)], self.params['b' + str(layer)] )  
+            grads['X' + str(layer)], grads['W' + str(layer)], grads['b' + str(layer)] = affine_backward(dout, cache)
+
+
         # *****END OF YOUR CODE (DO NOT DELETE/MODIFY THIS LINE)*****
         ############################################################################
         #                             END OF YOUR CODE                             #
