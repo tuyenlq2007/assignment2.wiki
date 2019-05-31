@@ -227,7 +227,7 @@ class FullyConnectedNet(object):
         pass
         # Initialise the weights and biases for each fully connected layer connected to a Relu.
         #{affine - [batch/layer norm] - relu - [dropout]} x (L - 1)
-        for i in range(self.num_layers - 1)):
+        for i in range(self.num_layers - 1):
             layer = i+1
             self.params['W' + str(layer)]  = weight_scale * np.random.randn(input_dim, hidden_dims[i])
             self.params['b' + str(layer)] = np.zeros(hidden_dims[i])
@@ -308,13 +308,14 @@ class FullyConnectedNet(object):
        
         # Forward into first layers
         # {affine - [batch/layer norm] - relu - [dropout]} x (L - 1)
+        cache_hidden_layers = {}
         cache_affine_layers = {}
         cache_batchnorm_layers = {}
         cache_layernorm_layers = {}
         cache_relu_layers = {}
         cache_dropout_layers = {}
         out = X                 
-        for i in range(self.num_layers - 1)):
+        for i in range(self.num_layers - 1):
             layer = i+1
             out, cache_hidden_layers[layer] = affine_forward (out, self.params['W' + str(layer)], self.params['b' + str(layer)] )  
             if self.normalization =='batchnorm':
@@ -322,11 +323,12 @@ class FullyConnectedNet(object):
                 
             if self.normalization=='layernorm':
                 out, cache_layernorm_layers[layer] = layernorm_forward(out, self.params['gamma' + str(i)], self.params['beta' + str(layer)], self.ln_param[layer])      
-                
+            
             out, cache_relu_layers[layer] = relu_forward(out)
-            out, cache_dropout_layers[layer] = dropout_forward(out, self.dropout_param[layer])
             
-            
+            if not self.use_dropout:
+                out, cache_dropout_layers[layer] = dropout_forward(out, self.dropout_param[layer])
+                     
         # Forward into last FC layer
         scores, cache_scores = affine_forward(out, self.params['W' + str(self.num_layers)], self.params['b' + str(self.num_layers)])
         
@@ -368,25 +370,28 @@ class FullyConnectedNet(object):
         pass
 
         # Backprop into last FC layer
-        grads['X' + str(self.num_layers)], grads['W' + str(self.num_layers)], grads['b' + str(self.num_layers)] = affine_backward(dscores, cache_scores)
+        dout, grads['W' + str(self.num_layers)], grads['b' + str(self.num_layers)] = affine_backward(dscores, cache_scores)
         grads['W' + str(self.num_layers)] += self.reg * self.params['W' + str(self.num_layers)]
         
         # Backprop into first layers
         # {affine - [batch/layer norm] - relu - [dropout]} x (L - 1)
-        for i in reversed(range(self.num_layers - 1))):
-            layer = i
-            dout = dropout_backward(grads['X' + str(layer+1)], cache_dropout_layers[layer])
-            dout = relu_backward(dout, cache)
+        for i in range(self.num_layers - 1, 0):
+            layer = i-1
+            if not self.use_dropout:
+                dout = dropout_backward(dout, cache_dropout_layers[layer])
+                
+            dout = relu_backward(dout, cache_relu_layers[layer])
             
             if self.normalization=='layernorm':
                 dout, grads['gamma' + str(layer)], grads['beta' + str(layer)] = layernorm_backward(dout, cache_layernorm_layers[layer])
                 
             if self.normalization=='batchnorm':
                 dout, grads['gamma' + str(layer)], grads['beta' + str(layer)] = batchnorm_backward(dout, cache_batchnorm_layers[layer])
-                
-            out, cache_hidden_layers[layer] = affine_forward (out, self.params['W' + str(layer)], self.params['b' + str(layer)] )  
-            grads['X' + str(layer)], grads['W' + str(layer)], grads['b' + str(layer)] = affine_backward(dout, cache)
-
+            
+            dout, grads['W' + str(layer)], grads['b' + str(layer)] = affine_backward(dout, cache_hidden_layers[layer])
+            
+            # Add reg. loss for each other FC layer.
+            loss += 0.5 * self.reg * (np.sum(np.square(grads['W' + str(layer)])))            
 
         # *****END OF YOUR CODE (DO NOT DELETE/MODIFY THIS LINE)*****
         ############################################################################
