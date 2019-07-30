@@ -223,3 +223,72 @@ def layernorm_forward(x, gamma, beta, ln_param):
     #                             END OF YOUR CODE                            #
     ###########################################################################
     return out, cache
+    
+    
+def layernorm_backward(dout, cache):
+    """
+    Backward pass for layer normalization.
+    For this implementation, you can heavily rely on the work you've done already
+    for batch normalization.
+    Inputs:
+    - dout: Upstream derivatives, of shape (N, D)
+    - cache: Variable of intermediates from layernorm_forward.
+    Returns a tuple of:
+    - dx: Gradient with respect to inputs x, of shape (N, D)
+    - dgamma: Gradient with respect to scale parameter gamma, of shape (D,)
+    - dbeta: Gradient with respect to shift parameter beta, of shape (D,)
+    """
+    dx, dgamma, dbeta = None, None, None
+    ###########################################################################
+    # TODO: Implement the backward pass for layer norm.                       #
+    #                                                                         #
+    # HINT: this can be done by slightly modifying your training-time         #
+    # implementation of batch normalization. The hints to the forward pass    #
+    # still apply!                                                            #
+    ###########################################################################
+    # *****START OF YOUR CODE (DO NOT DELETE/MODIFY THIS LINE)*****
+
+    pass
+    N,D = dout.shape
+    xhat = cache.get('normalized_data')
+    gamma = cache.get('gamma')
+    ivar = cache.get('ivar')
+    xmu = cache.get('x_minus_mean')
+    sqrtvar = cache.get('sqrtvar')
+
+    #step4
+    #step4.2: out = gammax + beta
+    dgammax = 1.0 * dout
+    dbeta = 1 * np.sum(dout, axis=1)
+    ##step4.1: gammax = gamma * xhat
+    dxhat = dgammax * gamma
+    dgamma = np.sum(dgammax*xhat, axis=1)
+
+    #step3 
+    ##step3.3
+    dxmu1=dxhat * ivar
+    divar=np.sum(dxhat * xmu, axis=1)	
+    ##step3.2
+    dsqrtvar = divar*(-1/sqrtvar**2)
+    ##step3.1
+    dvar  = 0.5*(1/sqrtvar)*dsqrtvar
+
+    #step2 
+    ##step2.3
+    dsq = 1/D*np.ones((N,D))*dvar
+    ##step2.2	
+    dxmu2 = 2*xmu*dsq
+    ##step2.1
+    dx1 = dxmu1 + dxmu2
+    dmu = -1 * np.sum(dxmu1+dxmu2, axis=1)
+
+    #step 1
+    dx2 = 1. /D * np.ones((N,D)) * dmu
+
+    #step0
+    dx = dx1 + dx2
+    # *****END OF YOUR CODE (DO NOT DELETE/MODIFY THIS LINE)*****
+    ###########################################################################
+    #                             END OF YOUR CODE                            #
+    ###########################################################################
+    return dx, dgamma, dbeta
