@@ -145,3 +145,81 @@ def dropout_backward(dout, cache):
   elif mode == 'test':
     dx = dout
   return dx
+
+
+
+def layernorm_forward(x, gamma, beta, ln_param):
+    """
+    Forward pass for layer normalization.
+    During both training and test-time, the incoming data is normalized per data-point,
+    before being scaled by gamma and beta parameters identical to that of batch normalization.
+    
+    Note that in contrast to batch normalization, the behavior during train and test-time for
+    layer normalization are identical, and we do not need to keep track of running averages
+    of any sort.
+    Input:
+    - x: Data of shape (N, D)
+    - gamma: Scale parameter of shape (D,)
+    - beta: Shift paremeter of shape (D,)
+    - ln_param: Dictionary with the following keys:
+        - eps: Constant for numeric stability
+    Returns a tuple of:
+    - out: of shape (N, D)
+    - cache: A tuple of values needed in the backward pass
+    """
+    out, cache = None, None
+    eps = ln_param.get('eps', 1e-5)
+    
+    ###########################################################################
+    # TODO: Implement the training-time forward pass for layer norm.          #
+    # Normalize the incoming data, and scale and  shift the normalized data   #
+    #  using gamma and beta.                                                  #
+    # HINT: this can be done by slightly modifying your training-time         #
+    # implementation of  batch normalization, and inserting a line or two of  #
+    # well-placed code. In particular, can you think of any matrix            #
+    # transformations you could perform, that would enable you to copy over   #
+    # the batch norm code and leave it almost unchanged?                      #
+    ###########################################################################
+    # *****START OF YOUR CODE (DO NOT DELETE/MODIFY THIS LINE)*****
+    
+    pass
+    N, D = x.shape
+    #step 1 mean
+    mu = 1./D * np.sum(x, axis = 1)
+    #step2 variance var = np.sum((x-mu)**2, axis=1)/D
+    #break down
+    ##step2.1
+    xmu = x - mu
+    ##step2.2
+    sq = xmu ** 2
+    ##step2.3
+    var = 1./D * np.sum(sq, axis = 1)
+    #step3 norm : xhat = (x - mu)/np.sqrt(var+eps)
+    #break down
+    #step 3.1
+    sqrtvar = np.sqrt(var+eps)
+    #step 3.2
+    ivar=1./sqrtvar
+    #step 3.3
+    xhat = xmu * ivar
+    #step4 y = gamma * xnorm + beta
+    #break down
+    #step4.1
+    gammax = gamma * xhat
+    #step4.2
+    out = gammax + beta
+    #storage cache
+    # Store intermediate results needed for backward pass.
+    cache = {
+        'x_minus_mean': xmu,
+        'normalized_data': xhat,
+        'gamma': gamma,
+        'ivar': ivar,
+        'sqrtvar': sqrtvar,
+    }        
+
+    # *****END OF YOUR CODE (DO NOT DELETE/MODIFY THIS LINE)*****
+    ###########################################################################
+    #                             END OF YOUR CODE                            #
+    ###########################################################################
+    return out, cache
