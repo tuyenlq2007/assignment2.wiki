@@ -5,7 +5,9 @@ https://github.com/Burton2000/CS231n-2017/tree/master/assignment2
 Understanding the backward pass through Batch Normalization Layer
 https://kratzert.github.io/2016/02/12/understanding-the-gradient-flow-through-the-batch-normalization-layer.html
 
+Layer Norm
 
+https://mlexplained.com/2018/01/13/weight-normalization-and-layer-normalization-explained-normalization-in-deep-learning-part-2/
 
 import numpy as np
 def batchnorm_forward(x, gamma, beta, eps):
