@@ -11,6 +11,7 @@ Layer Norm
 
 https://mlexplained.com/2018/01/13/weight-normalization-and-layer-normalization-explained-normalization-in-deep-learning-part-2/
 
+https://melfm.github.io/posts/2018-08-Understanding-Normalization/
 
 import numpy as np
 def batchnorm_forward(x, gamma, beta, eps):
