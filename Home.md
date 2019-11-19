@@ -1,14 +1,14 @@
-!1 cs231n
+# cs231n
 https://leonardoaraujosantos.gitbooks.io/artificial-inteligence/content/making_faster.html
 http://cs231n.stanford.edu/syllabus.html
+ 
+# python 
 
-!1 python 
-
-!2 online
+## !2 online
 https://paiza.io/projects/xl18WTXLEQaSYlEDYOsCNg?language=python3
 
 
-!2 transpose and reshape
+## !2 transpose and reshape
 https://docs.scipy.org/doc/numpy/reference/generated/numpy.matrix.transpose.html
 
 import numpy as np
@@ -17,13 +17,13 @@ x_t = x.transpose((0, 2, 3, 1));
 x_flat = x_t.reshape(-1, x.shape[1]);
 
 
-!1 Normalization types
-!2 Layer Normalization Explained
+#  Normalization types
+## Layer Normalization Explained
 https://mlexplained.com/2018/01/13/weight-normalization-and-layer-normalization-explained-normalization-in-deep-learning-part-2/
 
 
 
-!1 source code
+#  source code
 https://kratzert.github.io/2016/02/12/understanding-the-gradient-flow-through-the-batch-normalization-layer.html
 https://melfm.github.io/posts/2018-08-Understanding-Normalization/
 https://github.com/Burton2000/CS231n-2017/tree/master/assignment2
