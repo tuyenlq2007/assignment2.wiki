@@ -4,11 +4,11 @@ http://cs231n.stanford.edu/syllabus.html
  
 # python 
 
-## !2 online
+## online
 https://paiza.io/projects/xl18WTXLEQaSYlEDYOsCNg?language=python3
 
 
-## !2 transpose and reshape
+## transpose and reshape
 https://docs.scipy.org/doc/numpy/reference/generated/numpy.matrix.transpose.html
 
 import numpy as np
